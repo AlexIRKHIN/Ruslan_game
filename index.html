@@ -65,7 +65,7 @@ button{width:100%;border:0;border-radius:12px;background:#d63a3a;color:#fff;font
 <button id="g2" disabled><i>🔥</i><div><em>Андрей</em>Отрыв в зажигалочке<small>В будущих обновлениях</small></div></button>
 <button id="g3" disabled><i>🚗</i><div><em>Данил</em>Разборки с шахой<small>В будущих обновлениях</small></div></button>
 <button id="g4" disabled><i>🐸</i><div><em>Рома</em>Секретное дело<small>В будущих обновлениях</small></div></button>
-<button id="g5" disabled><i>🦆</i><div><em>Ванек</em>Секретное дело<small>В будущих обновлениях</small></div></button>
+<button id="g5"><i>🥊</i><div><em>Ванек</em>Месть Ванька<small>Играть ▶</small></div></button>
 <div class="reeds">🌾🌿🌾🪷🌿🌾🌿</div></div>
 <button id="pb" aria-label="Пауза" hidden>II</button>
 <div id="pause" hidden><b>Пауза</b><button id="resume">Продолжить</button><button id="home">Главное меню</button></div>
@@ -227,7 +227,7 @@ function talk(){state='talk';step=0;swamp(false);lines=levels[(trip-1)%levels.le
 function run(){state='run';clear();rus.visible=girl.visible=false;bus.rotation.y=0;bus.position.set(0,0,0);lane=1;dist=0;lives=3;spawn=1;hit=0;jump=0;goal=Math.min(1000,400+trip*100);$('card').hidden=true;$('hud').hidden=false}
 $('btn').onclick=()=>{$('btn').blur();if(state=='talk'){if(++step<lines.length&&(swamp(trip==7&&step>=1),true))card(...lines[step],step==lines.length-1?'Гнать за шаурмой':'Дальше');else run()}else if(state=='eat'){trip++;talk()}else run()};
 let paused=false;
-function menu(){if(state=='eat')trip++;state='menu';paused=false;clear();['card','store','hud','pause','pb'].forEach(i=>$(i).hidden=true);$('menu').hidden=false}
+function menu(){if(state=='eat')trip++;state='menu';paused=false;clear();['card','store','hud','pause','pb','fhud','fcard'].forEach(i=>{if($(i))$(i).hidden=true});$('menu').hidden=false}
 $('g1').onclick=()=>{$('menu').hidden=true;$('pb').hidden=false;talk()};
 $('pb').onclick=()=>{$('pb').blur();paused=true;$('pause').hidden=false};
 $('resume').onclick=()=>{$('resume').blur();paused=false;$('pause').hidden=true};
@@ -258,10 +258,88 @@ function frame(now){
  }
  if(state=='talk'){to.set(0,2.7,6.4);at.set(0,.5,0)}else if(state=='eat'){to.set(1,4,10);at.set(-3,1,0)}else{to.set(bus.position.x*.5,6,10);at.set(bus.position.x*.3,1,-6)}
  const k=Math.min(1,d*4);cam.position.lerp(to,k);look.lerp(at,k);cam.lookAt(look);
- R.render(S,cam);requestAnimationFrame(frame);
+ if(state!='fight')R.render(S,cam);requestAnimationFrame(frame);
 }
 function t3(o){const p=o.m.position;if(Math.abs(p.z)<1.9&&Math.abs(p.x-bus.position.x)<1.3){if(o.t==3){dist+=25;save.coins++;keep();return true}if((o.t==4||bus.position.y<.9)&&hit<=0){lives--;hit=1.2;return true}}return false}
 menu();requestAnimationFrame(frame);
+</script>
+<div id="fhud" hidden><div class="bars"><div class="nm">Вовка<span id="fr"></span></div><div class="hp"><i id="fhp"></i></div></div><div id="fmsg"></div><div id="mine"></div></div>
+<div id="fcard" class="p" hidden><b id="ftitle"></b><p id="ftext"></p><button id="fgo"></button><button id="fout">Главное меню</button></div>
+<style>
+#fhud{position:fixed;inset:0;pointer-events:none}.bars{position:absolute;left:12px;right:72px;top:calc(12px + env(safe-area-inset-top,0px))}
+.nm{color:#fff;font-weight:900;text-shadow:0 2px 4px #000;display:flex;justify-content:space-between}
+.hp{height:18px;background:#0008;border:2px solid #fff;border-radius:10px;overflow:hidden}.hp i{display:block;height:100%;background:linear-gradient(90deg,#ff4d4d,#ffb224);transition:width .2s}
+#fmsg{position:absolute;top:18%;width:100%;text-align:center;font-weight:900;font-size:30px;color:#fff;text-shadow:0 3px 0 #7a1f1f,0 0 12px #000}
+#mine{position:absolute;bottom:calc(16px + env(safe-area-inset-bottom,0px));width:100%;text-align:center;font-size:30px}
+#fcard{left:16px;right:16px;bottom:calc(20px + env(safe-area-inset-bottom,0px));max-width:420px;margin:auto;padding:18px}#fout{margin-top:8px;background:#243447}
+#menu #g5 small{background:#c8ff3d;color:#1c2b0b;border:0;padding:6px 16px;border-radius:20px}#menu #g5:disabled,#menu #g5{filter:none}
+</style>
+<script>
+const F=new T.Scene();
+{const c=document.createElement('canvas');c.width=4;c.height=256;const q=c.getContext('2d'),gr=q.createLinearGradient(0,0,0,256);[[0,'#4a5a93'],[.35,'#f2a678'],[.55,'#ffe3a8'],[1,'#ffe3a8']].forEach(s=>gr.addColorStop(...s));q.fillStyle=gr;q.fillRect(0,0,4,256);F.background=new T.CanvasTexture(c)}
+F.fog=new T.Fog('#f0c99a',18,60);F.add(new T.HemisphereLight('#ffe9c9','#4d6b3a',.8));
+{const l=new T.DirectionalLight('#ffc77d',.75);l.position.set(6,8,5);l.castShadow=true;l.shadow.mapSize.set(1024,1024);Object.assign(l.shadow.camera,{left:-8,right:8,top:8,bottom:-8});F.add(l)}
+const orb=(r,c,x,y,z,p,sx=1,sy=1,sz=1)=>{const m=mesh(new T.SphereGeometry(r,24,16),c,x,y,z,p);m.scale.set(sx,sy,sz);return m};
+box(80,1,80,'#77914a',0,-1.2,-20,F);cyl(4.2,4.5,.5,'#b9895c',0,-.75,0,F,48);cyl(3.9,3.9,.06,'#e4c592',0,-.47,0,F,48);
+for(let i=0;i<9;i++)orb(5+i%3*2,['#6d8a55','#7f9a62','#93a878'][i%3],-28+i*7,-3,-24-i%2*6,F,1.6,.65,1);
+orb(2.4,'#fff1b8',7,7,-38,F).material=new T.MeshBasicMaterial({color:'#fff1b8',fog:false});
+for(let i=0;i<260;i++){const a=Math.random()*7,r=4.8+Math.random()*12;mesh(new T.ConeGeometry(.07,.4+Math.random()*.6,4),['#a9b85a','#87a24b','#b9c7a3','#d8b85c'][i%4],Math.cos(a)*r,-.5,Math.sin(a)*r-3,F)}
+[[-3.7,-1.6],[3.7,-1.6],[-3.9,1.4],[3.9,1.4]].forEach(([x,z])=>{cyl(.1,.1,2,'#7a4f33',x,.3,z,F);orb(.17,'#d63a3a',x,1.35,z,F)});
+const up=new T.Vector3(0,1,0);
+function limb(p,c,r){const m=cyl(r,r,1,c,0,0,0,p,16),j=orb(r,c,0,0,0,p);return(a,b)=>{const d=b.clone().sub(a);m.position.copy(a).add(b).multiplyScalar(.5);m.scale.y=d.length();m.quaternion.setFromUnitVectors(up,d.normalize());j.position.copy(b)}}
+const V=(x,y,z)=>new T.Vector3(x,y,z);
+function fighterModel(o){const g=group(0,0,F),w=o.w;
+ [-1,1].forEach(s=>{const x=s*.24*w;limb(g,o.pants,.17*w)(V(x,.95,0),V(s*.34*w,.12,0));orb(.19,o.shoe,s*.35*w,-.3+.4,.08,g,1,.65,1.5)});
+ orb(.44*w,o.pants,0,.98,0,g,1,.7,.8);cyl(.5*w,.42*w,.95,o.shirt,0,1.45,0,g,24).scale.z=.7;orb(.5*w,o.shirt,0,1.9,0,g,1,.55,.7);
+ if(o.belly)orb(.45,o.shirt,0,1.35,.13,g,1.1,1,.8);
+ cyl(.15*w,.17*w,.25,o.skin,0,2.2,0,g);const head=group(0,0,g);head.position.y=2.55;
+ orb(.36,o.skin,0,0,0,head,o.face,1.08,.95);orb(.37,o.hair,0,.09,-.05,head,o.face,1,.95);orb(.3,o.skin,0,-.03,.09,head,o.face,1.05,.95);
+ [-1,1].forEach(s=>{orb(.085,o.skin,s*.36*o.face,0,0,head);orb(.04,'#2b2020',s*.12,.02,.37,head);box(.15,.035,.04,o.hair,s*.12,.11,.37,head)});
+ orb(.06,o.skin,0,-.07,.39,head);const mouth=box(.17,.035,.04,'#a4555a',0,-.18,.35,head);
+ const arms=[-1,1].map(s=>{const a=limb(g,o.shirt,.16*w),b=limb(g,o.skin,.11*w),fist=orb(.19,o.skin,0,0,0,g),h=V(s*.5,1.75,.6);
+  return{s,h,set(t,k){h.lerp(t,k);const sh=V(s*.52*w,1.85,0),el=sh.clone().add(h).multiplyScalar(.5).add(V(s*.25,-.25,-.1));a(sh,el);b(el,h);fist.position.copy(h)}}});
+ return{g,head,mouth,arms}}
+const vova=fighterModel({w:1.22,face:1.12,belly:true,skin:'#d9a077',shirt:'#9fadb8',pants:'#c7ab8c',shoe:'#e8e4dc',hair:'#35261d'});
+const vanya=fighterModel({w:1,face:.96,skin:'#eebb9c',shirt:'#17181b',pants:'#101114',shoe:'#f4f4f4',hair:'#6e543f'});
+[-.07,.07].forEach(x=>box(.035,.3,.02,'#f4f4f4',x,.82,.36,vanya.g));
+box(.32,.07,.32,'#c9cdd2',0,0,0,vova.g).name='br';
+const fcam=new T.PerspectiveCamera(58,1,.1,200),stars=[0,1,2].map(()=>mesh(new T.OctahedronGeometry(.13),'#ffe23a',0,0,0,F));
+let hp,flives,ph,tm,side,feint,dodge,dt,punch,hand=0,cool,shake,round;
+function say(t){$('fmsg').textContent=t}
+function next(p,t){ph=p;tm=t}
+const taunts=['Вовка: «Ну давай, Ванёк!»','Вовка: «Всё, теперь я злой!»','Вовка: «Да ты офигел?!»'];
+function fstart(){state='fight';paused=false;hp=100;flives=3;round=0;dodge=dt=punch=cool=shake=0;next('idle',1.6);say(taunts[0]);$('fcard').hidden=true;$('fhud').hidden=$('pb').hidden=false;upd()}
+function upd(){$('fhp').style.width=hp+'%';$('fr').textContent='Раунд '+(round+1);$('mine').textContent='❤️'.repeat(flives)}
+function intro(title,text,btn){$('ftitle').textContent=title;$('ftext').textContent=text;$('fgo').textContent=btn;$('fcard').hidden=false}
+function over(win){next('end',0);state='fight';say('');intro(win?'Ванёк отомстил!':'Вовка победил…',win?'Больше Вовка не задирается. Наверное.':'Обида осталась. Попробуй ещё.','Ещё раз')}
+function hurt(t){flives--;shake=.35;say(t);next('idle',1);upd();if(!flives)over(false)}
+function fact(a){if(state!='fight'||paused||ph=='end'||!$('fcard').hidden)return;
+ if(a){dodge=a;dt=.55;return}
+ if(cool>0)return;cool=.17;punch=.14;hand^=1;
+ if(ph=='open'){hp=Math.max(0,hp-4);shake=.12;say(['БАМ!','Хрясь!','Н-на!'][Math.random()*3|0]);const r=hp>66?0:hp>33?1:2;if(!hp){upd();return over(true)}if(r>round){round=r;say(taunts[r]);next('idle',1.6)}upd()}
+ else if(ph!='strike')hurt('Вовка поймал руку!')}
+$('g5').onclick=()=>{$('menu').hidden=true;fstart();next('end',0);$('pb').hidden=false;intro('Месть Ванька','Вовка замахнулся слева: свайпни вправо. Справа: влево. Увернулся и увидел звёзды: быстро тапай! Тапнешь раньше времени, получишь.','В бой')};
+$('fgo').onclick=()=>{$('fgo').blur();fstart()};$('fout').onclick=()=>menu();
+let px=0;R.domElement.addEventListener('pointerdown',e=>px=e.clientX);
+R.domElement.addEventListener('pointerup',e=>{const d=e.clientX-px;fact(Math.abs(d)>30?Math.sign(d):0)});
+addEventListener('keydown',e=>{const a={ArrowLeft:-1,ArrowRight:1,' ':0}[e.key];if(a!==undefined&&!e.repeat)fact(a)});
+let fl=performance.now();
+function ff(now){requestAnimationFrame(ff);const d=Math.min((now-fl)/1000,.05);fl=now;if(state!='fight')return;
+ if(!paused&&ph!='end'){tm-=d;dt-=d;punch-=d;cool-=d;shake-=d;if(dt<=0)dodge=0;
+  if(tm<=0){if(ph=='idle'){side=Math.random()<.5?-1:1;feint=round>0&&Math.random()<.25*round;say('');next('wind',.8-round*.13)}
+   else if(ph=='wind'){if(feint){feint=false;side=-side;say('Обманка!');tm=.5}else next('strike',.2)}
+   else if(ph=='strike'){if(dodge==-side){say('Бей!');next('open',1.4-round*.22)}else hurt('Прилетело!')}
+   else next('idle',.5+Math.random()*.6)}}
+ const k=Math.min(1,d*16),open=ph=='open',bob=Math.sin(now/230)*.05;
+ vova.g.position.set(open?Math.sin(now/90)*.1:0,-.45+bob,0);vova.g.scale.setScalar(1.12);vova.head.rotation.z=open?Math.sin(now/120)*.3:0;vova.head.rotation.x=punch>0&&open?-.35:0;vova.mouth.scale.set(1,open?3:1,1);
+ vova.arms.forEach(a=>{const m=a.s==side;a.set(ph=='wind'&&m?V(a.s*1.35,2.7,-.1):ph=='strike'&&m?V(a.s*.5,1.9,2.4):open?V(a.s*.85,1,.2):V(a.s*.4,1.95,.65),k)});
+ const br=vova.g.getObjectByName('br');br.position.copy(vova.arms[1].h).add(V(0,-.2,0));
+ vanya.g.position.x+=(dodge*1.1-vanya.g.position.x)*k;vanya.g.position.y=-.75;vanya.g.position.z=3.1-(punch>0?.5:0);vanya.g.rotation.set(0,Math.PI,dodge*.22);
+ vanya.arms.forEach((a,i)=>a.set(punch>0&&i==hand?V(a.s*.1,2.55,1.9):V(a.s*.55,2,.6),Math.min(1,d*28)));
+ stars.forEach((s,i)=>{s.visible=open;s.position.set(Math.cos(now/200+i*2.1)*.6,2.95,Math.sin(now/200+i*2.1)*.6);s.rotation.y=now/100});
+ fcam.aspect=innerWidth/innerHeight;fcam.fov=fcam.aspect<.8?62:45;fcam.updateProjectionMatrix();
+ const j=shake>0?.12:0;fcam.position.set((Math.random()-.5)*j,3.7+(Math.random()-.5)*j,7.4);fcam.lookAt(0,1.45,0);R.render(F,fcam)}
+requestAnimationFrame(ff);
 </script>
 </body>
 </html>
