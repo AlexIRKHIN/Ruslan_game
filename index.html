@@ -50,7 +50,12 @@ button{width:100%;border:0;border-radius:12px;background:#d63a3a;color:#fff;font
 #menu button:disabled{opacity:1;filter:saturate(.65) brightness(.85)}
 #menu button:disabled small{display:inline-block;border:2px dashed #fff;padding:3px 8px;border-radius:6px}
 #menu #g1:hover{transform:scale(1.03)}#menu #g1:active{transform:translateY(5px)}
-.reeds{font-size:40px;white-space:nowrap;margin-top:auto}
+.reeds{display:none}
+#menu{gap:10px}#menu h1{margin:4px 0;font-size:clamp(40px,12vw,60px)}#menu h1 span{font-size:17px}
+#menu button,#menu #g1{padding:9px 12px}#menu button i{width:48px;height:48px;font-size:26px}#menu button em{font-size:20px}#menu button{font-size:14px}
+#menu button small,#menu #g1 small,#menu #g5 small{display:table;margin-top:4px;font-size:11px;padding:3px 10px}
+#menu button:nth-of-type(even) small{margin-left:auto}
+.unused{font-size:40px;white-space:nowrap;margin-top:auto}
 .flies{position:fixed;inset:0;pointer-events:none}
 .flies s{position:absolute;width:6px;height:6px;border-radius:50%;background:#eaff7a;box-shadow:0 0 12px 4px #d4ff4a99;animation:fly 6s ease-in-out infinite alternate}
 .flies s:nth-child(1){left:8%;top:18%}.flies s:nth-child(2){left:88%;top:32%;animation-delay:-2s}.flies s:nth-child(3){left:4%;top:55%;animation-delay:-4s}.flies s:nth-child(4){left:94%;top:68%;animation-delay:-1s}.flies s:nth-child(5){left:14%;top:85%;animation-delay:-3s}.flies s:nth-child(6){left:72%;top:90%;animation-delay:-5s}.flies s:nth-child(7){left:25%;top:6%;animation-delay:-2.5s}.flies s:nth-child(8){left:65%;top:14%;animation-delay:-4.5s}.flies s:nth-child(9){left:92%;top:50%;animation-delay:-.5s}
@@ -307,45 +312,51 @@ const fcam=new T.PerspectiveCamera(58,1,.1,200),stars=[0,1,2].map(()=>mesh(new T
 let hp,flives,ph,tm,side,feint,dodge,dt,punch,hand=0,cool,shake,round;
 function say(t){$('fmsg').textContent=t}
 function next(p,t){ph=p;tm=t}
-const taunts=['Вовка: «Ну давай, Ванёк!»','Вовка: «Всё, теперь я злой!»','Вовка: «Да ты офигел?!»'];
-function fstart(){state='fight';paused=false;hp=100;flives=3;safe=grab=0;round=0;dodge=dt=punch=cool=shake=0;next('idle',1.6);say(taunts[0]);$('fcard').hidden=true;$('fhud').hidden=$('pb').hidden=false;upd()}
-function upd(){$('fhp').style.width=hp+'%';$('fr').textContent='Раунд '+(round+1);$('mine').textContent='❤️'.repeat(flives)}
+const taunts=['Вовка: «Ну давай, Ванёк!»','Вовка: «Ещё хочешь?»','Вовка: «Всё, теперь я злой!»','Вовка: «Да ты офигел?!»','Вовка: «Последний раунд, доходяга!»'];
+const HP=[70,100,130,165,200],OPEN=[1.2,1.05,.95,.85,.75],WIND=[.75,.66,.58,.52,.46],FEINT=[0,.2,.3,.38,.45];
+let won=false,fall=0,late=0,runId=0;
+function fstart(){state='fight';paused=false;runId++;hp=HP[round];flives=3;safe=grab=late=fall=0;won=false;dodge=dt=punch=cool=shake=0;next('idle',1.6);say(taunts[round]);$('fcard').hidden=true;$('fhud').hidden=$('pb').hidden=false;upd()}
+function upd(){$('fhp').style.width=hp/HP[round]*100+'%';$('fr').textContent='Раунд '+(round+1);$('mine').textContent='❤️'.repeat(flives)}
 function intro(title,text,btn){$('ftitle').textContent=title;$('ftext').textContent=text;$('fgo').textContent=btn;$('fcard').hidden=false}
 const wins=['Это тебе за яйца!','Теперь я тебе побрею лобок зажигалкой!','Заебал со своей плойкой!','Ну чё, Вовчик, кто теперь терпила?','Полежи, отдохни. Пузо как раз вместо подушки.','Это за все щелбаны с процентами!','Плойку свою теперь сам себе и крути.','Я не злопамятный. Я просто всё записывал.','Маме не жалуйся, она за меня болела.','Вставай, Вовчик, пол холодный. Хотя тебе жир поможет.','Следующий раз задирай кого-нибудь своего размера. Холодильник, например.','Всё, Вовка, теперь ты у меня за пивом бегаешь.'];let wi=Math.random()*3|0;
-function over(win){next('end',0);state='fight';say('');intro(win?'Ванёк отомстил!':'Вовка победил…',win?'Ванёк: «'+wins[wi++%wins.length]+'»':'Обида осталась. Попробуй ещё.','Ещё раз')}
+function over(win){won=win;next('down',0);punch=grab=shake=dodge=cool=0;say(win?'Вовка упал!':'');const id=runId,last=round==HP.length-1;
+ setTimeout(()=>{if(state!='fight'||ph!='down'||id!=runId)return;say('');
+  if(win)intro(last?'Ванёк отомстил окончательно!':`Раунд ${round+1} за Ваньком!`,'Ванёк: «'+wins[wi++%wins.length]+'»',last?'Начать заново':'Продолжить');
+  else intro('Вовка победил…','Обида осталась. Попробуй ещё.','Повторить раунд')},1100)}
 function hurt(t){flives--;shake=.5;safe=1.4;dodge=0;say(t+' −❤️');next('idle',1.6);upd();flash('#ff1f1faa');beep(80,.35,'sawtooth');if(navigator.vibrate)navigator.vibrate(200);if(!flives)over(false)}
-function fact(a){if(state!='fight'||paused||ph=='end'||!$('fcard').hidden)return;
+function fact(a){if(state!='fight'||paused||ph=='end'||ph=='down'||!$('fcard').hidden)return;
  if(a){dodge=a;dt=.6;beep(420,.06,'sine');return}
  if(cool>0||safe>0||ph=='strike')return;cool=.14;punch=.14;hand^=1;dodge=0;
- if(ph=='open'){const dmg=round?5:7;hp=Math.max(0,hp-dmg);shake=.15;flash('#fff6');beep(130+Math.random()*60,.1,'square');pop('-'+dmg);say(['БАМ!','Хрясь!','Н-на!'][Math.random()*3|0]);const r=hp>66?0:hp>33?1:2;if(!hp){upd();return over(true)}if(r>round){round=r;say(taunts[r]);next('idle',1.6)}upd()}
+ if(ph=='open'){const dmg=5;hp=Math.max(0,hp-dmg);shake=.15;flash('#fff6');beep(130+Math.random()*60,.1,'square');pop('-'+dmg);say(['БАМ!','Хрясь!','Н-на!'][Math.random()*3|0]);upd();if(!hp)over(true)}
  else if(ph=='wind'){grab=.8;hurt('Поймал руку!')}
- else{say('Блок! Жди замаха');beep(220,.08,'triangle')}}
+ else if(late<=0)hurt('Блок!')}
 let safe=0,grab=0,ac;
 function beep(f,t,type){try{ac=ac||new(window.AudioContext||window.webkitAudioContext)();ac.resume();const o=ac.createOscillator(),v=ac.createGain();o.type=type;o.frequency.value=f;v.gain.setValueAtTime(.15,ac.currentTime);v.gain.exponentialRampToValueAtTime(.001,ac.currentTime+t);o.connect(v);v.connect(ac.destination);o.start();o.stop(ac.currentTime+t)}catch(e){}}
 function flash(c){const e=$('fflash');e.style.transition='none';e.style.background=c;e.offsetWidth;e.style.transition='background .45s';e.style.background='transparent'}
 function pop(t){const e=document.createElement('div');e.className='pop';e.textContent=t;e.style.left=40+Math.random()*20+'%';$('fhud').append(e);setTimeout(()=>e.remove(),600)}
-$('g5').onclick=()=>{$('menu').hidden=true;fstart();next('end',0);$('pb').hidden=false;intro('Месть Ванька','Вовка замахнулся слева: свайпни вправо. Справа: влево. Увернулся и увидел звёзды: быстро тапай! Тапнешь раньше времени, получишь.','В бой')};
-$('fgo').onclick=()=>{$('fgo').blur();fstart()};$('fout').onclick=()=>menu();
+$('g5').onclick=()=>{$('menu').hidden=true;round=0;fstart();next('end',0);$('pb').hidden=false;intro('Месть Ванька','Вовка замахнулся слева: свайпни вправо. Справа: влево. Увернулся и увидел звёзды: быстро тапай! Тапнешь раньше времени, получишь.','В бой')};
+$('fgo').onclick=()=>{$('fgo').blur();if(won)round=(round+1)%HP.length;fstart()};$('fout').onclick=()=>menu();
 let px=0,swiped=true;R.domElement.addEventListener('pointerdown',e=>{px=e.clientX;swiped=false});
 R.domElement.addEventListener('pointermove',e=>{const d=e.clientX-px;if(!swiped&&Math.abs(d)>18){swiped=true;fact(Math.sign(d))}});
 R.domElement.addEventListener('pointerup',()=>{if(!swiped){swiped=true;fact(0)}});
 addEventListener('keydown',e=>{const a={ArrowLeft:-1,ArrowRight:1,' ':0}[e.key];if(a!==undefined&&!e.repeat)fact(a)});
 let fl=performance.now();
 function ff(now){requestAnimationFrame(ff);const d=Math.min((now-fl)/1000,.05);fl=now;if(state!='fight')return;
- if(!paused&&ph!='end'){tm-=d;dt-=d;punch-=d;cool-=d;shake-=d;safe-=d;grab-=d;if(dt<=0&&ph!='wind'&&ph!='strike')dodge=0;
-  if(tm<=0){if(ph=='idle'){side=Math.random()<.5?-1:1;feint=round>0&&Math.random()<.25*round;say('');next('wind',.75-round*.1);beep(600,.05,'triangle')}
+ if(!paused&&ph=='down'&&won)fall=Math.min(1,fall+d*2);
+ if(!paused&&ph!='end'&&ph!='down'){late-=d;tm-=d;dt-=d;punch-=d;cool-=d;shake-=d;safe-=d;grab-=d;if(dt<=0&&ph!='wind'&&ph!='strike')dodge=0;
+  if(tm<=0){if(ph=='idle'){side=Math.random()<.5?-1:1;feint=Math.random()<FEINT[round];say('');next('wind',WIND[round]);beep(600,.05,'triangle')}
    else if(ph=='wind'){if(feint){feint=false;side=-side;say('Обманка!');tm=.5}else next('strike',.2)}
-   else if(ph=='strike'){dt=.3;if(dodge==-side){say('Увернулся! Бей!');flash('#ffe23a55');beep(880,.12,'sine');next('open',1.5-round*.2)}else hurt('Прилетело!')}
-   else next('idle',.2+Math.random()*.35)}}
- const k=Math.min(1,d*16),open=ph=='open',bob=Math.sin(now/230)*.05;
- vova.g.position.set(open?Math.sin(now/90)*.1:0,-.45+bob,0);vova.g.scale.setScalar(1.12);vova.head.rotation.z=open?Math.sin(now/120)*.3:0;vova.head.rotation.x=punch>0&&open?-.35:0;vova.mouth.scale.set(1,open?3:1,1);
+   else if(ph=='strike'){dt=.3;if(dodge==-side){say('Увернулся! Бей!');flash('#ffe23a55');beep(880,.12,'sine');next('open',OPEN[round])}else hurt('Прилетело!')}
+   else{if(ph=='open')late=.4;next('idle',.2+Math.random()*.35)}}}
+ const k=Math.min(1,d*16),open=ph=='open',bob=fall?0:Math.sin(now/230)*.05;
+ vova.g.position.set((open?Math.sin(now/90)*.1:0)-1.5*fall*fall,-.45+bob+fall*.7,0);vova.g.rotation.z=-1.5*fall*fall;vova.g.scale.setScalar(1.12);vova.head.rotation.z=open?Math.sin(now/120)*.3:0;vova.head.rotation.x=punch>0&&open?-.35:0;vova.mouth.scale.set(1,open?3:1,1);
  vova.arms.forEach(a=>{const m=a.s==side;a.set(grab>0?V(a.s*.15,1.8,2.4):ph=='wind'&&m?V(a.s*1.35,2.7,-.1):ph=='strike'&&m?V(a.s*.5,1.9,2.4):open?V(a.s*.85,1,.2):V(a.s*.4,1.95,.65),k)});
  const br=vova.g.getObjectByName('br');br.position.copy(vova.arms[1].h).add(V(0,-.2,0));
- vanya.g.position.x+=(dodge*1.1-vanya.g.position.x)*k;vanya.g.position.y=-.75;vanya.g.position.z=3.1-(punch>0||grab>0?.5:0)+(safe>1&&grab<=0?.5:0);vanya.g.rotation.set(0,Math.PI,dodge*.22);
+ vanya.g.scale.setScalar(.82);vanya.g.position.x+=((ph=='down'?-2:-.5+dodge*1.15)-vanya.g.position.x)*k;vanya.g.position.y=-.85;vanya.g.position.z=3.1-(punch>0||grab>0?.5:0)+(safe>1&&grab<=0?.5:0);vanya.g.rotation.set(0,Math.PI,dodge*.22);
  vanya.arms.forEach((a,i)=>a.set(punch>0&&i==hand?V(a.s*.1,2.55,1.9):V(a.s*.55,2,.6),Math.min(1,d*28)));
- stars.forEach((s,i)=>{s.visible=open;s.position.set(Math.cos(now/200+i*2.1)*.6,2.95,Math.sin(now/200+i*2.1)*.6);s.rotation.y=now/100});
+ stars.forEach((s,i)=>{s.visible=open||fall==1;s.position.set((fall?1.4:0)+Math.cos(now/200+i*2.1)*.6,fall?1.3:2.95,Math.sin(now/200+i*2.1)*.6);s.rotation.y=now/100});
  fcam.aspect=innerWidth/innerHeight;fcam.fov=fcam.aspect<.8?62:45;fcam.updateProjectionMatrix();
- const j=shake>0?.12:0;fcam.position.set((Math.random()-.5)*j,3.7+(Math.random()-.5)*j,7.4);fcam.lookAt(0,1.45,0);R.render(F,fcam)}
+ const j=shake>0?.12:0;fcam.position.set((Math.random()-.5)*j,4.5+(Math.random()-.5)*j,7.6);fcam.lookAt(0,1.15,0);R.render(F,fcam)}
 requestAnimationFrame(ff);
 </script>
 </body>
