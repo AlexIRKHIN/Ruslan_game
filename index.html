@@ -4,22 +4,74 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Руслан: гонка за шаурмой</title>
-<meta name="claude:search" content="Минималистичный 3D-раннер в духе Subway Surfers: Руслан болтает с девушкой, хочет есть и мчится на маленьком красном двухэтажном автобусе по аллее парка к шаурмечной, объезжая препятствия.">
+<meta name="claude:search" content="Сборник игр «ЧВК Болото». Первая игра: минималистичный 3D-раннер в духе Subway Surfers: Руслан болтает с девушкой, хочет есть и мчится на маленьком красном двухэтажном автобусе по аллее парка к шаурмечной, объезжая препятствия.">
 <style>
 :root{box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
 html,body{height:100%;margin:0;overflow:hidden;background:#cfe8f3;font-family:system-ui,sans-serif;color:#243447}
-canvas{display:block;touch-action:none}
+canvas{display:block;touch-action:none;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}
+button{touch-action:manipulation}
 .p{position:fixed;background:#ffffffee;border-radius:18px;box-shadow:0 8px 30px #24344722}
 #hud{left:12px;right:12px;top:calc(12px + env(safe-area-inset-top,0px));padding:10px 16px;display:flex;justify-content:space-between;font-weight:700;pointer-events:none}
-#card{left:16px;right:16px;bottom:calc(20px + env(safe-area-inset-bottom,0px));max-width:420px;margin:auto;padding:18px}
+#open{margin-top:8px;background:#243447}#store{max-height:80%;overflow:auto}#items button{display:flex;align-items:center;gap:12px;margin-bottom:8px;padding:6px 12px;text-align:left}#items img{width:66px;height:88px;background:#cfe8f3;border-radius:8px}button:disabled{opacity:.45}
+#card,#store{left:16px;right:16px;bottom:calc(20px + env(safe-area-inset-bottom,0px));max-width:420px;margin:auto;padding:18px}
 #card b{color:#d63a3a}#card p{margin:6px 0 14px;line-height:1.45}
 button{width:100%;border:0;border-radius:12px;background:#d63a3a;color:#fff;font:700 16px system-ui,sans-serif;padding:13px;cursor:pointer}
 [hidden]{display:none!important}
+#hud{right:72px!important}
+#pb{position:fixed;z-index:3;top:calc(12px + env(safe-area-inset-top,0px));right:12px;width:48px;height:44px;padding:0;background:#243447}
+#menu,#pause{position:fixed;inset:0;overflow:auto;display:flex;flex-direction:column;align-items:center;gap:12px;padding:calc(20px + env(safe-area-inset-top,0px)) 20px calc(20px + env(safe-area-inset-bottom,0px))}
+#menu{z-index:4;background:linear-gradient(#17352b,#2f5d3a 60%,#6c8f3f)}
+#menu h1{margin:8px 0 12px;color:#e9ffb0;font:900 40px system-ui,sans-serif;letter-spacing:2px;text-shadow:0 4px 0 #0d2019}
+#menu button,#pause button{max-width:360px;flex:none}
+#menu button{padding:18px;font-size:18px}
+#menu button small{display:block;margin-top:5px;font-size:13px;font-weight:500}
+#g1{background:linear-gradient(135deg,#d63a3a,#ff9f43);box-shadow:0 5px 0 #8c2323}
+#g2{background:repeating-linear-gradient(45deg,#6d2bd9,#6d2bd9 14px,#8a3ff0 14px,#8a3ff0 28px)}
+#g3{background:#2457c5;border:3px dashed #fff}
+#g4{background:#8a5a32;border-radius:40px}
+#g5{background:#1f2933;border:3px solid #b8e34a;border-radius:4px}
+#menu button:disabled{opacity:.7;cursor:default}
+#pause{z-index:5;background:#0d1b2acc;justify-content:center}
+#pause b{color:#fff;font-size:28px}
+@import url('https://fonts.googleapis.com/css2?family=Russo+One&display=swap');
+</style>
+<style>
+#menu{background:radial-gradient(ellipse at 50% 108%,#5d7d22 0,#1d4634 35%,transparent 65%),linear-gradient(#070b24,#123042 55%,#0c2a20);gap:16px;overflow-x:hidden;font-family:'Russo One',system-ui,sans-serif}
+.moon{position:absolute;top:24px;right:-18px;width:90px;height:90px;border-radius:50%;background:#fff3b0;box-shadow:0 0 50px 14px #fff3b055}
+#menu h1{position:relative;margin:14px 0 6px;text-align:center;font:400 clamp(46px,15vw,72px)/1 'Russo One',system-ui,sans-serif;color:#c8ff3d;text-shadow:0 3px 0 #5f8f14,0 7px 0 #2d4a0c,0 0 30px #b6ff3a88;transform:rotate(-3deg)}
+#menu h1 span{display:table;margin:0 auto 6px;font-size:22px;letter-spacing:8px;padding:5px 8px 5px 16px;background:#e8dcb5;color:#26301a;text-shadow:none;border:3px dashed #26301a;outline:4px solid #e8dcb5}
+#menu button{position:relative;width:100%;display:flex;align-items:center;gap:14px;text-align:left;padding:13px;font:400 16px 'Russo One',system-ui,sans-serif;border:3px solid #ffffff55;border-radius:28px 8px 28px 8px;transform:rotate(-1.3deg);transition:transform .15s}
+#menu button:nth-of-type(even){transform:rotate(1.3deg);border-radius:8px 28px 8px 28px;flex-direction:row-reverse;text-align:right}
+#menu button i{flex:none;width:60px;height:60px;border-radius:50%;display:grid;place-items:center;font-style:normal;font-size:32px;background:#0b1a16;border:3px solid #c8ff3d}
+#menu button div{flex:1}#menu button em{display:block;font-style:normal;font-size:25px;text-shadow:0 3px 0 #0006}
+#menu button small{font:700 12px system-ui,sans-serif;margin-top:7px}
+#menu #g1{padding:20px 13px;border-color:#ffe27a;box-shadow:0 7px 0 #8c2323,0 0 28px #ff9f4388;opacity:1}
+#menu #g1 small{display:inline-block;background:#ffe27a;color:#5a1b10;padding:6px 16px;border-radius:20px}
+#menu button:disabled{opacity:1;filter:saturate(.65) brightness(.85)}
+#menu button:disabled small{display:inline-block;border:2px dashed #fff;padding:3px 8px;border-radius:6px}
+#menu #g1:hover{transform:scale(1.03)}#menu #g1:active{transform:translateY(5px)}
+.reeds{font-size:40px;white-space:nowrap;margin-top:auto}
+.flies{position:fixed;inset:0;pointer-events:none}
+.flies s{position:absolute;width:6px;height:6px;border-radius:50%;background:#eaff7a;box-shadow:0 0 12px 4px #d4ff4a99;animation:fly 6s ease-in-out infinite alternate}
+.flies s:nth-child(1){left:8%;top:18%}.flies s:nth-child(2){left:88%;top:32%;animation-delay:-2s}.flies s:nth-child(3){left:4%;top:55%;animation-delay:-4s}.flies s:nth-child(4){left:94%;top:68%;animation-delay:-1s}.flies s:nth-child(5){left:14%;top:85%;animation-delay:-3s}.flies s:nth-child(6){left:72%;top:90%;animation-delay:-5s}.flies s:nth-child(7){left:25%;top:6%;animation-delay:-2.5s}.flies s:nth-child(8){left:65%;top:14%;animation-delay:-4.5s}.flies s:nth-child(9){left:92%;top:50%;animation-delay:-.5s}
+@keyframes fly{to{transform:translate(22px,-34px);opacity:.25}}
+@media(prefers-reduced-motion:reduce){.flies s{animation:none}}
 </style>
 </head>
 <body>
+<div id="menu" hidden><div class="moon"></div><div class="flies"><s></s><s></s><s></s><s></s><s></s><s></s><s></s><s></s><s></s></div>
+<h1><span>ЧВК</span>Болото</h1>
+<button id="g1"><i>🚌</i><div><em>Руслан</em>Гонка за шаурмой<small>Играть ▶</small></div></button>
+<button id="g2" disabled><i>🔥</i><div><em>Андрей</em>Отрыв в зажигалочке<small>В будущих обновлениях</small></div></button>
+<button id="g3" disabled><i>🚗</i><div><em>Данил</em>Разборки с шахой<small>В будущих обновлениях</small></div></button>
+<button id="g4" disabled><i>🐸</i><div><em>Рома</em>Секретное дело<small>В будущих обновлениях</small></div></button>
+<button id="g5" disabled><i>🦆</i><div><em>Ванек</em>Секретное дело<small>В будущих обновлениях</small></div></button>
+<div class="reeds">🌾🌿🌾🪷🌿🌾🌿</div></div>
+<button id="pb" aria-label="Пауза" hidden>II</button>
+<div id="pause" hidden><b>Пауза</b><button id="resume">Продолжить</button><button id="home">Главное меню</button></div>
 <div id="hud" class="p" hidden><span id="hp"></span><span id="left"></span></div>
-<div id="card" class="p"><b id="who"></b><p id="say"></p><button id="btn">Дальше</button></div>
+<div id="card" class="p"><b id="who">Игра не запустилась?</b><p id="say">На iPhone предпросмотр файла не запускает игры. Откройте ссылку на игру в Safari или Chrome и проверьте интернет.</p><button id="btn" hidden>Дальше</button><button id="open" hidden>Купить скины</button></div>
+<div id="store" class="p" hidden><b>Скины</b><p id="coins"></p><div id="items"></div><button id="close">Назад</button></div>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
 <script>
 const T=THREE,$=id=>document.getElementById(id);
@@ -132,24 +184,62 @@ levels.push(...[
 'Руслан, ты хоть кого-то любил?|Да. Она была горячая и в лаваше.|И где она?|Ушла. Наутро. С болью.',
 'Ты прошёл тридцать рейсов ради меня?|Ради шаурмы. Ты просто по пути.|Козёл.|Голодный козёл. Это смягчает.'
 ].map(s=>s.split('|').map((t,i)=>[i%2?R_:D,t])));
-function swamp(on){rus.traverse(m=>{if(!m.isMesh)return;const u=m.userData;u.base=u.base||m.material;m.material=on&&(u.base==M('#efbc9e')||u.base==M('#b59478'))?M('#7fae3f'):u.base});
+function wear(){const green=rus.userData.green,s=green?'':save.skin,u=rus.userData;
+ if(!u.cow){const c=document.createElement('canvas');c.width=c.height=256;const q=c.getContext('2d');q.fillStyle='#8ecdf2';q.fillRect(0,0,256,256);
+  const el=(col,x,y,rx,ry)=>{q.fillStyle=col;q.beginPath();q.ellipse(x,y,rx,ry,0,0,7);q.fill()},rc=(col,x,y,w,h)=>{q.fillStyle=col;q.fillRect(x,y,w,h)};
+  [[0,0],[128,0],[0,128],[128,128]].forEach(([x,y])=>{q.save();q.translate(x,y);
+   q.strokeStyle='#222';q.lineWidth=5;q.beginPath();q.moveTo(24,62);q.quadraticCurveTo(6,70,12,94);q.stroke();el('#222',12,96,6,9);
+   [30,45,68,82].forEach(l=>{rc('#fff',l,84,10,28);rc('#222',l,104,10,10)});el('#f5a3b5',58,94,13,8);el('#fff',57,70,39,26);el('#222',42,62,14,11);el('#222',66,82,13,9);
+   el('#e8c97a',78,26,5,11);el('#e8c97a',110,26,5,11);el('#222',70,42,13,7);el('#222',118,42,13,7);el('#fff',94,52,23,25);el('#222',84,40,9,11);el('#f5a3b5',94,68,21,13);
+   el('#222',85,48,4,5);el('#222',103,48,4,5);el('#a4505f',86,68,3,4);el('#a4505f',102,68,3,4);q.restore()});
+  const mat=(rx,ry)=>{const t=new T.CanvasTexture(c);t.wrapS=t.wrapT=T.RepeatWrapping;t.repeat.set(rx,ry);return new T.MeshLambertMaterial({map:t})},
+   top=mat(1,1),waist=mat(1,.5),leg=mat(1.5,.5),k=u.cow=group(0,0,rus),part=(geo,m,x,y)=>{const o=new T.Mesh(geo,m);o.position.set(x,y,0);k.add(o)};
+  part(new T.BoxGeometry(.7,.24,.42),waist,0,.77);[-.17,.17].forEach(x=>part(new T.CylinderGeometry(.165,.165,.32,20),leg,x,.54));
+  part(new T.BoxGeometry(.735,.62,.425),top,0,1.17);[-.22,.22].forEach(x=>part(new T.BoxGeometry(.14,.18,.425),waist,x,1.55))}
+ if(!u.sus){const q=u.sus=group(0,0,rus);[-.2,.2].forEach(x=>{[-.215,.215].forEach(z=>box(.08,.78,.02,'#2a1a10',x,1.23,z,q));box(.08,.03,.45,'#2a1a10',x,1.63,0,q)})}
+ u.sus.visible=s=='ogre';u.cow.visible=s=='cow';
+ rus.traverse(m=>{if(!m.isMesh)return;if(m.material.isMeshBasicMaterial){m.visible=!s;return}
+  const d=m.userData,b=d.base=d.base||m.material,is=(...a)=>a.some(c=>b==M(c));
+  m.material=s=='ogre'&&(is('#f4f2ee')&&m.geometry.parameters.width==.18)?M('#7fae3f'):s=='ogre'&&is('#3f5f86','#20242b')?M('#74482a'):s=='ogre'&&is('#e9e9e9')?M('#151515'):(green||s=='ogre')&&is('#efbc9e','#b59478','#e6a98c')?M('#7fae3f'):s=='cow'&&is('#f4f2ee','#3f5f86','#20242b')?M('#efbc9e'):b})}
+function swamp(on){rus.userData.green=on;wear();
  if(!rus.userData.extra){const e=rus.userData.extra=group(0,0,rus);[-.17,.17].forEach(a=>{ball(.13,'#e8f5a0',a,2.35,.1,e);ball(.055,'#222',a,2.36,.22,e)});cyl(.025,.035,.3,'#3f7d3a',0,2.45,-.08,e);ball(.1,'#8fd45f',.08,2.62,-.08,e)}
  rus.userData.extra.visible=on}
 let lines=levels[0];
 let state,step=0,trip=1,lane=1,dist,lives,objs=[],spawn,hit,jump,goal,last=performance.now();
-function card(who,text,btn){$('card').hidden=false;$('who').textContent=who;$('say').textContent=text;$('btn').textContent=btn}
+function card(who,text,btn){$('btn').hidden=false;$('card').hidden=false;$('who').textContent=who;$('say').textContent=text;$('btn').textContent=btn;$('open').hidden=!(state=='talk'||state=='eat')}
+let save={coins:0,own:[],skin:''};try{Object.assign(save,JSON.parse(localStorage.getItem('ruslan')))}catch(e){}
+if(save.skin=='dino')save.skin='ogre';save.own=save.own.map(i=>i=='dino'?'ogre':i);
+function keep(){try{localStorage.setItem('ruslan',JSON.stringify(save))}catch(e){}}
+let shots;
+function shot(id){if(!shots){const r=new T.WebGLRenderer({antialias:true,alpha:true});r.setSize(150,200);const sc=new T.Scene(),c=new T.PerspectiveCamera(36,.75,.1,20);c.position.set(0,1.5,4.2);c.lookAt(0,1.25,0);
+  sc.add(new T.HemisphereLight('#ffffff','#8fb58a',.9));const l=new T.DirectionalLight('#fff1d6',.5);l.position.set(3,5,6);sc.add(l);shots={r,sc,c}}
+ const p=rus.position.clone(),a=rus.rotation.y,v=rus.visible,green=rus.userData.green,skin=save.skin;
+ rus.userData.green=false;save.skin=id;wear();rus.position.set(0,0,0);rus.rotation.y=.3;rus.visible=true;shots.sc.add(rus);shots.r.render(shots.sc,shots.c);const url=shots.r.domElement.toDataURL();
+ S.add(rus);rus.position.copy(p);rus.rotation.y=a;rus.visible=v;rus.userData.green=green;save.skin=skin;wear();return url}
+function store(){$('coins').textContent=`Накоплено шаурмы: ${save.coins} 🌯`;$('items').innerHTML='';
+ [['','Обычный Руслан',0],['ogre','Руслан огр',30],['cow','Трусы и майка с коровами',50]].forEach(([id,n,p])=>{const b=document.createElement('button'),img=new Image(),t=document.createElement('span'),has=!id||save.own.includes(id);
+  img.src=shot(id);img.alt=n;t.textContent=n+(save.skin==id?' · надето':has?' · надеть':` · ${p} 🌯`);b.append(img,t);b.disabled=!has&&save.coins<p;
+  b.onclick=()=>{if(!has){save.coins-=p;save.own.push(id)}save.skin=id;keep();wear();store()};$('items').append(b)})}
+$('open').onclick=()=>{$('card').hidden=true;$('store').hidden=false;store()};
+$('close').onclick=()=>{$('store').hidden=true;$('card').hidden=false};
 function clear(){objs.forEach(o=>S.remove(o.m));objs=[]}
 function talk(){state='talk';step=0;swamp(false);lines=levels[(trip-1)%levels.length];dressGirl(trip-1);clear();rus.visible=girl.visible=true;rus.position.set(-.9,0,0);bus.position.set(2.6,0,-5);bus.rotation.y=-.5;shop.position.z=-999;$('hud').hidden=true;card(...lines[0],'Дальше')}
 function run(){state='run';clear();rus.visible=girl.visible=false;bus.rotation.y=0;bus.position.set(0,0,0);lane=1;dist=0;lives=3;spawn=1;hit=0;jump=0;goal=Math.min(1000,400+trip*100);$('card').hidden=true;$('hud').hidden=false}
 $('btn').onclick=()=>{$('btn').blur();if(state=='talk'){if(++step<lines.length&&(swamp(trip==7&&step>=1),true))card(...lines[step],step==lines.length-1?'Гнать за шаурмой':'Дальше');else run()}else if(state=='eat'){trip++;talk()}else run()};
-function act(a){if(state!='run')return;if(a=='up'){if(jump<=0)jump=.8}else lane=Math.max(0,Math.min(2,lane+a))}
+let paused=false;
+function menu(){if(state=='eat')trip++;state='menu';paused=false;clear();['card','store','hud','pause','pb'].forEach(i=>$(i).hidden=true);$('menu').hidden=false}
+$('g1').onclick=()=>{$('menu').hidden=true;$('pb').hidden=false;talk()};
+$('pb').onclick=()=>{$('pb').blur();paused=true;$('pause').hidden=false};
+$('resume').onclick=()=>{$('resume').blur();paused=false;$('pause').hidden=true};
+$('home').onclick=menu;
+function act(a){if(state!='run'||paused)return;if(a=='up'){if(jump<=0)jump=.8}else lane=Math.max(0,Math.min(2,lane+a))}
 addEventListener('keydown',e=>{const a={ArrowLeft:-1,ArrowRight:1,ArrowUp:'up',' ':'up'}[e.key];if(a!==undefined){e.preventDefault();act(a)}});
 let sx,sy;R.domElement.onpointerdown=e=>{sx=e.clientX;sy=e.clientY};
 R.domElement.onpointerup=e=>{const dx=e.clientX-sx,dy=e.clientY-sy;if(dy<-30&&-dy>Math.abs(dx))act('up');else if(Math.abs(dx)>30)act(Math.sign(dx))};
 const look=new T.Vector3(0,1.4,0),to=new T.Vector3(),at=new T.Vector3();cam.position.set(0,3,8);
 function frame(now){
  const d=Math.min((now-last)/1000,.05);last=now;
- if(state=='run'){
+ if(state=='run'&&!paused){
   const speed=Math.min(27,17+trip),dz=speed*d;dist+=dz;jump-=d;hit-=d;spawn-=d;
   moving.forEach(g=>{g.position.z+=dz;if(g.position.z>17)g.position.z-=160});
   const tx=(lane-1)*2.5;bus.position.x+=(tx-bus.position.x)*Math.min(1,d*12);
@@ -159,10 +249,10 @@ function frame(now){
    const free=Math.random()*3|0,put=(t,l)=>{const m=obstacle(t);m.position.set((l-1)*2.5,0,-75);objs.push({m,t,l})};
    const two=Math.random()<Math.min(.85,.45+trip*.06);let skip=Math.random()<.5;
    [0,1,2].filter(l=>l!=free).forEach((l,i)=>{if(two||(i==0)==skip)put([0,1,2,4,4][Math.random()*5|0],l)});
-   if(Math.random()<.15)put(3,free)}
+   if(Math.random()<.35)put(3,free)}
   objs=objs.filter(o=>{o.m.position.z+=dz;if(t3(o)){S.remove(o.m);return false}return o.m.position.z<10});
   shop.position.z=-(goal-dist);
-  $('hp').textContent='❤️'.repeat(lives);$('left').textContent=`🌯 ${Math.max(0,goal-dist|0)} м`;
+  $('hp').textContent='❤️'.repeat(lives);$('left').textContent=`🌯 ${save.coins}  |  до ларька ${Math.max(0,goal-dist|0)} м`;
   if(lives<=0){state='lose';card('Авария!',['Автобус теперь гнилее девятки, а Руслан всё ещё голодный.','Руслан поставил на то, что доедет. Ставка не зашла.','Засмотрелся не туда и въехал. Классика.'][Math.random()*3|0],'Ещё раз')}
   else if(dist>=goal){state='eat';clear();shop.position.z=0;bus.position.set(0,0,-4);bus.position.y=0;bus.rotation.z=0;rus.visible=true;rus.position.set(-3.6,0,1.5);card('Доехал!','Горячая шаурма в руках, Руслан снова счастлив.',`Рейс ${trip+1}`)}
  }
@@ -170,8 +260,8 @@ function frame(now){
  const k=Math.min(1,d*4);cam.position.lerp(to,k);look.lerp(at,k);cam.lookAt(look);
  R.render(S,cam);requestAnimationFrame(frame);
 }
-function t3(o){const p=o.m.position;if(Math.abs(p.z)<1.9&&Math.abs(p.x-bus.position.x)<1.3){if(o.t==3){dist+=25;return true}if((o.t==4||bus.position.y<.9)&&hit<=0){lives--;hit=1.2;return true}}return false}
-talk();requestAnimationFrame(frame);
+function t3(o){const p=o.m.position;if(Math.abs(p.z)<1.9&&Math.abs(p.x-bus.position.x)<1.3){if(o.t==3){dist+=25;save.coins++;keep();return true}if((o.t==4||bus.position.y<.9)&&hit<=0){lives--;hit=1.2;return true}}return false}
+menu();requestAnimationFrame(frame);
 </script>
 </body>
 </html>
