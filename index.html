@@ -72,7 +72,7 @@ button{width:100%;border:0;border-radius:12px;background:#d63a3a;color:#fff;font
 <div id="menu" hidden><div class="moon"></div><div class="flies"><s></s><s></s><s></s><s></s><s></s><s></s><s></s><s></s><s></s></div>
 <h1><span>ЧВК</span>Болото</h1>
 <button id="g1"><i>🚌</i><div><em>Руслан</em>Гонка за шаурмой<small>Играть ▶</small></div></button>
-<button id="g2" disabled><i>🔥</i><div><em>Андрей</em>Отрыв в зажигалочке<small>В будущих обновлениях</small></div></button>
+<button id="g2"><i>🔥</i><div><em>Андрей</em>Отрыв в зажигалочке<small>Играть ▶</small></div></button>
 <button id="g3"><i>🚗</i><div><em>Данил</em>Доехать до дачи<small>Играть ▶</small></div></button>
 <button id="g4"><i>💪</i><div><em>Рома</em>Как стать машиной<small>Играть ▶</small></div></button>
 <button id="g5"><i>🥊</i><div><em>Ванек</em>Месть Ванька<small>Играть ▶</small></div></button>
@@ -304,7 +304,7 @@ function frame(now){
  }
  if(state=='talk'){to.set(0,2.7,6.4);at.set(0,.5,0)}else if(state=='eat'){to.set(1,4,10);at.set(-3,1,0)}else{to.set(bus.position.x*.5,6,10);at.set(bus.position.x*.3,1,-6)}
  const k=Math.min(1,d*4);cam.position.lerp(to,k);look.lerp(at,k);cam.lookAt(look);
- if(state!='menu'&&state!='fight'&&state!='gym'&&state!='trip')R.render(S,cam);requestAnimationFrame(frame);
+ if(['talk','run','lose','eat'].includes(state))R.render(S,cam);requestAnimationFrame(frame);
 }
 function t3(o){const p=o.m.position;if(Math.abs(p.z)<1.9&&Math.abs(p.x-bus.position.x)<1.3){if(o.t==3){dist+=25;save.coins++;keep();return true}if((o.t==4||bus.position.y<.9)&&hit<=0){lives--;hit=1.2;return true}}return false}
 menu();requestAnimationFrame(frame);
@@ -416,7 +416,7 @@ requestAnimationFrame(ff);
 <div id="ghud" hidden><div id="gpulse"></div><div id="gtop"><div id="gnum"></div><div class="gi"><b id="grank"></b><div id="gstats"></div></div></div><button id="gmus" aria-label="Музыка">🔇<small>ФОНК</small></button><div id="gmsg"></div><div id="gmeter"><em></em><i></i></div>
 <div id="gbot"><p id="ghint"></p><div id="gtabs"><button data-x="l"><i>🦵</i>Присед</button><button data-x="c"><i>🏋️</i>Жим</button><button data-x="a"><i>💪</i>Бицуха</button></div><a id="greset">Начать с дрыща</a></div></div>
 <style>
-#menu #g4 small{background:#ffe2a1;color:#4a2a10;border:0}#menu #g4:disabled,#menu #g4{filter:none}
+#menu #g2:enabled small,#menu #g4 small{background:#ffe2a1;color:#4a2a10;border:0}#menu #g4:disabled,#menu #g4{filter:none}
 #ghud{position:fixed;inset:0;pointer-events:none}#gtop{left:12px;right:72px;top:calc(12px + env(safe-area-inset-top,0px));padding:8px 12px}
 #gstats{display:grid;grid-template-columns:1fr 1fr 1fr;gap:6px;font-size:12px;margin-top:4px}#gstats u{display:block;height:6px;border-radius:3px;background:#0002;text-decoration:none;overflow:hidden}#gstats u s{display:block;height:100%;background:#d63a3a}
 #gbot{left:10px;right:10px;bottom:calc(10px + env(safe-area-inset-bottom,0px));max-width:460px;margin:auto;padding:10px;text-align:center;pointer-events:auto}#ghint{margin:0 0 8px;font-weight:700}
@@ -566,6 +566,17 @@ function music(w){playing=w;if(w)au.play().catch(()=>{});else au.pause()}
 $('rmus').onclick=()=>{$('rmus').blur();on=!on;$('rmus').classList.toggle('on',on);$('rmus').firstChild.textContent=on?'🔊':'🔇';music(on&&here()&&!paused)};
 (function tick(){$('rmus').hidden=!here()||!$('store').hidden;const w=on&&here()&&!paused&&!document.hidden;if(w!=playing)music(w);requestAnimationFrame(tick)})()})();
 </script>
+<link rel="stylesheet" href="club.css">
+<section id="club" hidden>
+ <div id="floor"></div>
+ <div id="night"><div id="meters"><b id="level"></b><span id="streak"></span><div id="guts"><i></i></div><small id="courage"></small></div>
+ <div id="sign">Зажигалочка</div>
+ <div id="judge"></div>
+ <div id="lane" hidden><div id="target"></div><div id="notes"></div><div id="tip"></div><progress id="clockbar" max="64"></progress></div>
+ <div id="ticket"><small id="stamp"></small><h2 id="guest"></h2><p id="quote"></p><div id="rules"></div><button id="dance"></button><button id="leave">Главное меню</button></div></div>
+ <button id="dj" aria-label="Музыка">🔊</button>
+</section>
+<script src="club.js"></script>
 <div id="dhud" hidden><div id="droute" class="p"><b id="dname"></b><div id="dbar"><i></i></div><small id="dinfo"></small></div>
 <audio id="dtrack" preload="auto"></audio>
 <button id="dmus" aria-label="Выключить музыку" aria-pressed="true">🔊<small>МУЗЫКА</small></button>
@@ -973,14 +984,17 @@ function pal(n,o,x){
  pack(head,[mouth]);pack(body);
  Object.assign(g.userData,{n,body,head,arms,legs,mouth,height:o.height||1});return g
 }
-const crew=[
+const clubCast=[
  ['Степан',{top:'#f5f4ed',trim:'#cac7be',sh:'#191a20',shoe:'#25242a',hair:'#483023',highlight:'#5b4030',w:.98,height:1.021}],
  ['Саня',{top:'#762b6f',sh:'#14151c',shoe:'#bfb39a',hair:'#e9d29b',highlight:'#ffe3ac',brow:'#826447',w:1.01,tank:1,phones:1,height:1.052,jaw:.92,face:1.025}],
  ['Ванёк',{top:'#19181e',trim:'#26252a',sh:'#141419',shoe:'#202126',sole:'#857967',hair:'#594336',brow:'#32251e',w:1.045,jaw:1.09,arch:.11,height:1.007}],
  ['Рома',{top:'#fff7ed',sh:'#18171f',shoe:'#111',hair:'#69492f',w:.954,hat:1,height:.952,jaw:.91}],
  ['Данил',{top:'#a99e98',trim:'#93867f',sh:'#c2ad9e',shoe:'#f4f2e8',hair:'#79583f',w:1.036,chain:1,height:.936,jaw:1.05,eyes:.089,arch:.09}],
  ['Андрей',{top:'#fff8e9',sh:'#434043',shoe:'#85857f',hair:'#a4815b',brow:'#634835',skin:'#de9e77',w:.856,tank:1,height:1.01,jaw:.89,face:1.04}]
-].map(([n,o],i)=>pal(n,o,(i-2.5)*.91));
+];
+const crew=clubCast.map(([n,o],i)=>pal(n,o,(i-2.5)*.91));
+if(typeof setupClub==='function')setupClub(i=>i<6?pal(...clubCast[i],0):pal('',i===6?{top:'#ee285f',sh:'#51182f',shoe:'#fcbf59',hair:'#4c1822',w:.79,long:true,tank:1,skin:'#db916f'}:{top:'#191528',sh:'#151327',shoe:'#13121c',hair:'#282124',w:1.24},0),pack);
+else{$('g2').disabled=true;$('g2').querySelector('small').textContent='Не загрузился club.js'}
 const TOWNS=['Ставрополь','Грушевое','Приозерный','Сенгилеевское','Каменнобродская','Солнечнодольск','Дача'],COUNT=[1,1,2,3,5,8];
 // Speaker, optional animation cues, then the line itself.
 function dialogue(text){
