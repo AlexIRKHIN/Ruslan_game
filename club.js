@@ -15,7 +15,7 @@ function setupClub(make,pack){
  const beat=9/17, offsets=[0,44,88,132,180,224,268,312,356,408];
  const dirs=['←','↑','●','↓','→'],audio=new Audio();
  audio.preload='none';audio.src='andrey.mp3';
- let level=0,scene,phase='off',notes=[],combo,miss,energy,fire,best,elapsed=0,start,anim=0,last=0,ouch=-1,hit=-1,token=0,waiting=0,quiet=false,gesture;
+ let level=0,scene,phase='off',notes=[],combo,miss,energy,fire,best,elapsed=0,start,anim=0,last=0,ouch=-1,hit=-1,token=0,waiting=0,quiet=false,gesture,frameId;
  try{level=Math.min(9,Math.max(0,Number(localStorage.andrey)|0))}catch{}
  // Separate club model, independent of the runner's skins and the road-trip cast.
  function clubRuslan(parent){
@@ -240,13 +240,20 @@ function setupClub(make,pack){
  }
  const setMusic=()=>{$('dj').textContent=quiet?'⚠️':audio.muted?'🔇':'🔊';$('dj').setAttribute('aria-label',quiet?'Повторить загрузку':audio.muted?'Включить музыку':'Выключить музыку')};
  function stop(){token++;audio.pause();gesture=null}
+ function startAtPosition(){
+  quiet=false;
+  if(audio.error)audio.load();
+  audio.currentTime=start+elapsed;
+  play();
+  setMusic()
+ }
  function play(){
   const id=++token;waiting=0;
   audio.play().catch(()=>{if(id===token){stop();quiet=true;setMusic()}})
  }
  $('dj').onclick=()=>{
-  if(quiet&&phase==='play'){quiet=false;audio.load();audio.currentTime=start+elapsed;play()}
-  else audio.muted=!audio.muted;
+  if(quiet&&phase==='play')return startAtPosition();
+  audio.muted=!audio.muted;
   setMusic()
  };
  function hud(){
@@ -275,21 +282,26 @@ function setupClub(make,pack){
   $('ticket').hidden=true;$('lane').hidden=false;$('notes').replaceChildren();$('clockbar').value=0;
   $('tip').textContent=level>=6?'КРАСНАЯ — НАОБОРОТ':'СВАЙП ПО СТРЕЛКЕ   •   КРУГ — ТАП';
   notes=chart();phase='play';start=offsets[level]*beat+.123;
-  quiet=false;setMusic();if(audio.error)audio.load();audio.currentTime=start;play()
+  startAtPosition()
  }
  $('dance').onclick=()=>{if(phase==='win'){level=(level+1)%10;enter()}else begin()};
  $('g2').onclick=()=>{
   scene??=stage();state='club';paused=false;$('menu').hidden=true;$('club').hidden=$('pb').hidden=false;
-  last=performance.now();enter();requestAnimationFrame(frame)
+  last=performance.now();enter();frameId=requestAnimationFrame(frame)
  };
  function leave(){
   if(phase==='win')level=(level+1)%10;
+  cancelAnimationFrame(frameId);
   phase='off';stop();$('club').hidden=true;menu()
  }
  $('leave').onclick=leave;
  $('home').addEventListener('click',()=>{if(phase!=='off')leave()});
  $('pb').addEventListener('click',stop);
- $('resume').addEventListener('click',()=>{if(phase==='play'&&!quiet)play()});
+ $('resume').addEventListener('click',()=>{
+  if(phase==='off')return;
+  last=performance.now();
+  if(phase==='play'&&!quiet)play()
+ });
  function judge(note,grade){
   if(note){note.el.remove();note.done=true}
   if(!grade){combo=0;miss++;energy=Math.max(0,energy-18);ouch=anim}
@@ -307,17 +319,20 @@ function setupClub(make,pack){
   if(!live())return;
   const time=quiet?elapsed:clock();expire(time);if(!live())return;
   let n=notes.find(x=>!x.done);
-  if(n&&time>n.time+.132){
+  if(!n)return;
+  if(time>n.time){
    const next=notes[notes.indexOf(n)+1];
-   if(next&&next.time-time<time-n.time&&next.key===k){judge(n,0);if(!live())return;n=next}
+   // Allow recovery on the second beat of a pair without penalizing a correct late first gesture.
+   if(next&&next.key===k&&next.time-time<time-n.time){judge(n,0);if(!live())return;n=next}
   }
-  if(!n||time<n.time-.21){if(time>=notes[0].time-.21)judge(null,0);return}
+  if(time<n.time-.21){if(time>=notes[0].time-.21)judge(null,0);return}
   judge(n,n.key!==k?0:Math.abs(time-n.time)<.098?2:1)
  }
  const floor=$('floor');
  floor.onpointerdown=e=>{
   if(!live()||gesture||e.button!==0)return;
-  floor.setPointerCapture(e.pointerId);gesture={x:e.clientX,y:e.clientY,id:e.pointerId}
+  if(e.pointerType!=='touch')floor.setPointerCapture(e.pointerId);
+  gesture={x:e.clientX,y:e.clientY,id:e.pointerId}
  };
  floor.onpointermove=e=>{
   if(gesture?.id!==e.pointerId)return;
@@ -327,6 +342,7 @@ function setupClub(make,pack){
  };
  floor.onpointerup=e=>{floor.onpointermove(e);if(gesture?.id===e.pointerId){gesture=null;input(2)}};
  floor.onlostpointercapture=floor.onpointercancel=e=>{if(gesture?.id===e.pointerId)gesture=null};
+ addEventListener('orientationchange',()=>{gesture=null});
  addEventListener('keydown',e=>{
   if(!live()||e.repeat)return;
   const k=['ArrowLeft','ArrowUp',' ','ArrowDown','ArrowRight'].indexOf(e.key);
@@ -334,7 +350,7 @@ function setupClub(make,pack){
  });
  function frame(now){
   if(state!=='club')return;
-  requestAnimationFrame(frame);
+  frameId=requestAnimationFrame(frame);
   const dt=Math.max(0,Math.min(.1,(now-last)/1000));last=now;
   if(paused)return;
   anim+=dt;
